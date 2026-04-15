@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For Nana 💕</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Floating hearts background -->
+  <div id="hearts-bg" class="hearts-bg" aria-hidden="true"></div>
+
+  <!-- ===================== SCREEN 1: The Question ===================== -->
+  <main id="question-screen" class="screen active">
+    <div class="card glass">
+      <div class="cat-container">
+        <img src="cat.png" alt="Cute cat holding a heart" class="cat-img" id="cat-img" />
+      </div>
+      <h1 class="title">
+        Hey <span class="name-highlight">Nana</span> 🐱
+      </h1>
+      <p class="subtitle" id="question-text">Do you love me?</p>
+
+      <!-- Cat paw prints decoration -->
+      <div class="paw-prints" aria-hidden="true">
+        <span class="paw">🐾</span>
+        <span class="paw">🐾</span>
+        <span class="paw">🐾</span>
+      </div>
+
+      <div class="buttons-area" id="buttons-area">
+        <button id="yes-btn" class="btn btn-yes" onclick="onYesClick()">
+          Yes, I do! 💖
+        </button>
+        <button id="no-btn" class="btn btn-no">
+          No 😿
+        </button>
+      </div>
+
+      <p class="hint-text" id="hint-text"></p>
+    </div>
+  </main>
+
+  <!-- ===================== SCREEN 2: Celebration ===================== -->
+  <section id="celebration-screen" class="screen">
+    <div id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></div>
+    <div class="celebration-content">
+      <div class="big-heart-container">
+        <span class="big-heart">💖</span>
+      </div>
+      <h1 class="celebration-title">I Love You Too!</h1>
+      <p class="celebration-sub">I knew it, Nana! 🐱✨</p>
+      <p class="celebration-msg">You just made the happiest person (and cat) in the world!</p>
+      <div class="love-meter-container glass">
+        <p class="love-meter-label">Our Love Meter</p>
+        <div class="love-meter-track">
+          <div class="love-meter-fill" id="love-meter-fill"></div>
+        </div>
+        <p class="love-meter-value" id="love-meter-value">0%</p>
+      </div>
+      <div class="cat-facts glass" id="cat-facts">
+        <p class="cat-fact-title">🐱 Fun Cat Fact for Nana:</p>
+        <p class="cat-fact-text" id="cat-fact-text"></p>
+      </div>
+      <button id="restart-btn" class="btn btn-restart" onclick="restart()">Ask Me Again 🔁</button>
+    </div>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>
