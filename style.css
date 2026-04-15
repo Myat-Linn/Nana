@@ -118,6 +118,7 @@ body {
   padding: 40px 32px 36px;
   text-align: center;
   position: relative;
+  overflow: visible;
   animation: cardEntry 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
@@ -218,6 +219,7 @@ body {
   gap: 20px;
   min-height: 80px;
   position: relative;
+  overflow: visible;
 }
 
 .btn {
@@ -263,11 +265,7 @@ body {
   background: linear-gradient(135deg, #ccc, #bbb);
   color: #666;
   box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-  position: absolute;
-}
-
-.btn-no:hover {
-  transform: scale(1.05);
+  flex-shrink: 0;
 }
 
 /* Yes button growing */
@@ -300,6 +298,21 @@ body {
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(5px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== Screen Transition Flash ===== */
+.transition-flash {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle, rgba(255,173,210,0.9) 0%, rgba(247,89,171,0.6) 50%, rgba(199,164,255,0.4) 100%);
+  z-index: 100;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.transition-flash.active {
+  opacity: 1;
 }
 
 /* ===== SCREEN 2: Celebration ===== */
@@ -367,15 +380,59 @@ body {
   font-size: 1.3rem;
   font-weight: 700;
   color: #666;
-  margin-bottom: 6px;
+  margin-bottom: 16px;
 }
 
-.celebration-msg {
-  font-size: 1rem;
-  color: #888;
-  margin-bottom: 24px;
-  line-height: 1.5;
+/* Celeb Cat Image */
+.celeb-cat-container {
+  margin-bottom: 8px;
 }
+
+.celeb-cat-img {
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 3px solid var(--pink-400);
+  box-shadow: 0 0 25px rgba(247, 89, 171, 0.4);
+  animation: celebCatGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes celebCatGlow {
+  from { box-shadow: 0 0 25px rgba(247, 89, 171, 0.4); }
+  to { box-shadow: 0 0 40px rgba(247, 89, 171, 0.7), 0 0 60px rgba(199, 164, 255, 0.3); }
+}
+
+/* Typewriter Message */
+.typewriter-container {
+  padding: 18px 24px;
+  margin-bottom: 20px;
+  text-align: center;
+  min-height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.typewriter-text {
+  font-size: 1rem;
+  color: #666;
+  line-height: 1.6;
+  font-weight: 600;
+}
+
+.typewriter-cursor {
+  color: var(--pink-500);
+  font-weight: 300;
+  animation: blink 0.7s infinite;
+}
+
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
 
 /* Love Meter */
 .love-meter-container {

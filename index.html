@@ -44,18 +44,27 @@
     </div>
   </main>
 
+  <!-- Screen transition flash -->
+  <div id="transition-flash" class="transition-flash" aria-hidden="true"></div>
+
   <!-- ===================== SCREEN 2: Celebration ===================== -->
   <section id="celebration-screen" class="screen">
     <div id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></div>
     <div class="celebration-content">
+      <div class="celeb-cat-container">
+        <img src="cat.png" alt="Happy cat" class="celeb-cat-img" />
+      </div>
       <div class="big-heart-container">
         <span class="big-heart">💖</span>
       </div>
       <h1 class="celebration-title">I Love You Too!</h1>
       <p class="celebration-sub">I knew it, Nana! 🐱✨</p>
-      <p class="celebration-msg">You just made the happiest person (and cat) in the world!</p>
+      <div class="typewriter-container glass">
+        <p class="typewriter-text" id="typewriter-text"></p>
+        <span class="typewriter-cursor" id="typewriter-cursor">|</span>
+      </div>
       <div class="love-meter-container glass">
-        <p class="love-meter-label">Our Love Meter</p>
+        <p class="love-meter-label">💕 Our Love Meter 💕</p>
         <div class="love-meter-track">
           <div class="love-meter-fill" id="love-meter-fill"></div>
         </div>

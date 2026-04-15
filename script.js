@@ -80,40 +80,43 @@ createFloatingHearts();
 function moveNoButton() {
   noMoveCount++;
   
-  const area = buttonsArea.getBoundingClientRect();
+  // Get the card boundaries so the button stays inside the card
+  const card = document.querySelector('.card');
+  const cardRect = card.getBoundingClientRect();
   const btnRect = noBtn.getBoundingClientRect();
   
-  // Use viewport dimensions for escape range
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
+  // Calculate how far the button can move within the card
+  // We use translate to shift it from its natural position
+  const btnWidth = btnRect.width;
+  const btnHeight = btnRect.height;
+  const cardPadding = 20;
   
-  // Calculate safe bounds (keep button visible within viewport with padding)
-  const padding = 20;
-  const maxX = vw - btnRect.width - padding;
-  const maxY = vh - btnRect.height - padding;
+  // Max movement range relative to the button's current natural position
+  const maxMoveX = (cardRect.width / 2) - btnWidth / 2 - cardPadding;
+  const maxMoveY = 80; // keep vertical movement moderate so it stays in the card
   
-  let newX, newY;
+  let moveX, moveY;
   let attempts = 0;
   
-  // Find a position that's away from the Yes button
-  const yesRect = yesBtn.getBoundingClientRect();
+  // Get current transform to avoid landing in the same spot
+  const currentTransform = noBtn.style.transform || '';
+  const currentMatch = currentTransform.match(/translate\(([^,]+),\s*([^)]+)\)/);
+  const curX = currentMatch ? parseFloat(currentMatch[1]) : 0;
+  const curY = currentMatch ? parseFloat(currentMatch[2]) : 0;
   
   do {
-    newX = padding + Math.random() * (maxX - padding);
-    newY = padding + Math.random() * (maxY - padding);
+    moveX = (Math.random() - 0.5) * 2 * maxMoveX;
+    moveY = (Math.random() - 0.5) * 2 * maxMoveY;
     attempts++;
   } while (
-    attempts < 20 &&
-    Math.abs(newX - yesRect.left) < 120 &&
-    Math.abs(newY - yesRect.top) < 80
+    attempts < 30 &&
+    Math.abs(moveX - curX) < 50 &&
+    Math.abs(moveY - curY) < 30
   );
   
-  // Position the button fixed on screen
-  noBtn.style.position = 'fixed';
-  noBtn.style.left = newX + 'px';
-  noBtn.style.top = newY + 'px';
-  noBtn.style.zIndex = '10';
-  noBtn.style.transition = 'left 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), top 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)';
+  // Apply the transform — button stays in DOM flow, just visually shifts
+  noBtn.style.transition = 'transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)';
+  noBtn.style.transform = `translate(${moveX}px, ${moveY}px)`;
   
   // Show hint
   const hint = hints[Math.min(noMoveCount - 1, hints.length - 1)];
@@ -158,18 +161,30 @@ noBtn.addEventListener('click', (e) => {
 
 // ——— Yes Button Click ———
 function onYesClick() {
+  const flash = document.getElementById('transition-flash');
+  
   // Burst hearts from button position
   const rect = yesBtn.getBoundingClientRect();
   const cx = rect.left + rect.width / 2;
   const cy = rect.top + rect.height / 2;
   burstHearts(cx, cy);
   
-  // Transition to celebration
+  // Flash transition
+  setTimeout(() => {
+    flash.classList.add('active');
+  }, 300);
+  
+  // Switch screens during flash
   setTimeout(() => {
     questionScreen.classList.remove('active');
     celebrationScreen.classList.add('active');
     startCelebration();
-  }, 400);
+  }, 700);
+  
+  // Fade out flash
+  setTimeout(() => {
+    flash.classList.remove('active');
+  }, 1100);
 }
 
 // Make onYesClick globally accessible
@@ -195,11 +210,47 @@ function burstHearts(x, y) {
   }
 }
 
+// ——— Typewriter Effect ———
+let typewriterTimeout = null;
+
+function typeWriter(text, element, speed = 45) {
+  const cursor = document.getElementById('typewriter-cursor');
+  let i = 0;
+  element.textContent = '';
+  cursor.style.display = 'inline';
+  
+  function type() {
+    if (i < text.length) {
+      element.textContent += text.charAt(i);
+      i++;
+      typewriterTimeout = setTimeout(type, speed);
+    } else {
+      // Hide cursor after done typing
+      setTimeout(() => {
+        cursor.style.display = 'none';
+      }, 1500);
+    }
+  }
+  type();
+}
+
 // ——— Celebration Effects ———
 function startCelebration() {
   launchConfetti();
   animateLoveMeter();
   showCatFact();
+  
+  // Start typewriter message after a brief delay
+  setTimeout(() => {
+    const messages = [
+      "You just made the happiest person (and cat) in the world! Every moment with you feels like a dream, Nana 💕🐱",
+      "The stars aligned the day we met, Nana. You're my favorite person in the entire universe 🌟💖",
+      "If I had a flower for every time you made me smile, I'd have an endless garden, Nana 🌸💕",
+      "You're the reason I believe in magic, Nana. My heart is and always will be yours 🐱✨💖",
+    ];
+    const msg = messages[Math.floor(Math.random() * messages.length)];
+    typeWriter(msg, document.getElementById('typewriter-text'));
+  }, 800);
 }
 
 // Confetti
@@ -263,11 +314,11 @@ function restart() {
   noMoveCount = 0;
   noClickCount = 0;
   
+  // Stop typewriter if running
+  if (typewriterTimeout) clearTimeout(typewriterTimeout);
+  
   // Reset UI
-  noBtn.style.position = '';
-  noBtn.style.left = '';
-  noBtn.style.top = '';
-  noBtn.style.zIndex = '';
+  noBtn.style.transform = '';
   noBtn.style.transition = '';
   
   yesBtn.classList.remove('growing', 'growing-more', 'growing-max');
@@ -276,6 +327,10 @@ function restart() {
   questionText.textContent = questions[0];
   hintText.textContent = '';
   
+  // Reset typewriter
+  document.getElementById('typewriter-text').textContent = '';
+  document.getElementById('typewriter-cursor').style.display = 'inline';
+  
   // Reset love meter
   document.getElementById('love-meter-fill').style.width = '0%';
   document.getElementById('love-meter-value').textContent = '0%';
@@ -283,11 +338,18 @@ function restart() {
   // Clear confetti
   document.getElementById('confetti-canvas').innerHTML = '';
   
-  // Switch screens
-  celebrationScreen.classList.remove('active');
+  // Flash transition back
+  const flash = document.getElementById('transition-flash');
+  flash.classList.add('active');
+  
   setTimeout(() => {
+    celebrationScreen.classList.remove('active');
     questionScreen.classList.add('active');
-  }, 100);
+  }, 400);
+  
+  setTimeout(() => {
+    flash.classList.remove('active');
+  }, 800);
 }
 
 window.restart = restart;
